@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GENESIS BIOSYSTEMS - DATABASE</title>
+
+<style>
+body{
+    margin:0;
+    background:black;
+    color:#00ffcc;
+    font-family:monospace;
+}
+
+/* HEADER */
+h1,h2{
+    text-align:center;
+    text-shadow:0 0 10px #00ffcc;
+}
+
+/* MENU */
+#menu{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    height:100vh;
+    gap:20px;
+}
+
+button{
+    background:black;
+    color:#00ffcc;
+    border:1px solid #00ffcc;
+    padding:12px 20px;
+    cursor:pointer;
+    width:260px;
+}
+
+button:hover{
+    background:#00ffcc;
+    color:black;
+}
+
+/* PAGES */
+.page{
+    display:none;
+    padding:20px;
+    max-width:900px;
+    margin:auto;
+}
+
+/* AUDIO */
+#audioBox{
+    border:1px solid #00ffcc;
+    padding:10px;
+    margin-top:10px;
+}
+
+#seek{
+    width:100%;
+}
+
+/* RESULTS */
+.card{
+    border:1px solid #00ffcc;
+    padding:10px;
+    margin-top:10px;
+}
+
+.unlock{
+    background:#001a14;
+    padding:10px;
+    margin-top:10px;
+    border:1px solid #00ffcc;
+}
+</style>
+</head>
+
+<body>
+
+<div id="menu">
+    <h1>INVESTIGATION TERMINAL</h1>
+    <button onclick="openPage('audio')">AUDIO LOGS</button>
+    <button onclick="openPage('db')">PATHOGEN DATABASE</button>
+</div>
+
+<!-- AUDIO LOGS -->
+<div id="audio" class="page">
+<h2>AUDIO LOGS</h2>
+
+<button onclick="playLog('log1.mp3','Lilly Porter')">LOG 01</button>
+<button onclick="playLog('log2.mp3','Francisco Salazar')">LOG 02</button>
+<button onclick="playLog('log3.mp3','Brenda St. John')">LOG 03</button>
+<button onclick="playLog('log4.mp3','Allen & Donna Gilsh')">LOG 04</button>
+<button onclick="playLog('log5.mp3','SECURITY FEED')">LOG 05</button>
+
+<div id="audioBox">
+<p id="now">NO LOG SELECTED</p>
+
+<button onclick="audio.play()">PLAY</button>
+<button onclick="audio.pause()">PAUSE</button>
+
+<input type="range" id="seek" value="0">
+</div>
+
+<br>
+<button onclick="back()">RETURN</button>
+</div>
+
+<!-- DATABASE -->
+<div id="db" class="page">
+<h2>PATHOGEN DATABASE</h2>
+
+GRAM:
+<select id="gram">
+<option value="">Select</option>
+<option value="positive">Positive</option>
+<option value="negative">Negative</option>
+</select>
+
+MORPHOLOGY:
+<select id="morph">
+<option value="">Select</option>
+<option value="bacillus">Bacillus</option>
+<option value="cocci">Cocci</option>
+<option value="spiral">Spiral</option>
+</select>
+
+<br><br>
+<button onclick="searchDB()">SEARCH</button>
+
+<div id="results"></div>
+
+<br>
+<button onclick="back()">RETURN</button>
+</div>
+
+<!-- GENETIC UNLOCK -->
+<div id="genetic" class="page">
+<h2>GENETIC RECORD</h2>
+<div id="geneData"></div>
+<button onclick="back()">RETURN</button>
+</div>
+
+<script>
+
+/* =========================
+NAV
+========================= */
+function openPage(id){
+    document.querySelectorAll(".page").forEach(p=>p.style.display="none");
+    document.getElementById("menu").style.display="none";
+    document.getElementById(id).style.display="block";
+}
+
+function back(){
+    document.querySelectorAll(".page").forEach(p=>p.style.display="none");
+    document.getElementById("menu").style.display="flex";
+}
+
+/* =========================
+AUDIO SYSTEM
+========================= */
+const audio = new Audio();
+let current = "";
+
+function playLog(file,name){
+    audio.src = file;
+    audio.play();
+    current = name;
+    document.getElementById("now").innerText =
+    "NOW PLAYING: " + name;
+}
+
+const seek = document.getElementById("seek");
+
+audio.addEventListener("timeupdate", ()=>{
+    seek.value = (audio.currentTime/audio.duration)*100;
+});
+
+seek.addEventListener("input", ()=>{
+    audio.currentTime = (seek.value/100)*audio.duration;
+});
+
+/* =========================
+DATABASE (25 BACTERIA)
+========================= */
+
+const database = [
+
+{
+name:"Escherichia coli",
+gram:"negative",
+morphology:"bacillus",
+symptoms:"diarrhea, cramps, fever",
+rna:"AUGCGAUCGUAACGUGCUAUGCGA"
+},
+
+{
+name:"Salmonella enterica",
+gram:"negative",
+morphology:"bacillus",
+symptoms:"fever, vomiting, diarrhea",
+rna:"AUGCGUACGUAGCUAGCUAACGUA"
+},
+
+{
+name:"Shigella flexneri",
+gram:"negative",
+morphology:"bacillus",
+symptoms:"bloody diarrhea, fever",
+rna:"CGUAUGCUAGCUAGUACGUAUGCA"
+},
+
+{
+name:"Klebsiella pneumoniae",
+gram:"negative",
+morphology:"bacillus",
+symptoms:"pneumonia, fever, cough",
+rna:"AUGCGUACGGAUCGUAUCGUAACG"
+},
+
+{
+name:"Pseudomonas aeruginosa",
+gram:"negative",
+morphology:"bacillus",
+symptoms:"wound infection, fever",
+rna:"CGUAACGUAUGCGUACGUAUCGUA"
+},
+
+{
+name:"Yersinia pestis",
+gram:"negative",
+morphology:"bacillus",
+symptoms:"buboes, fever, chills",
+rna:"AUGCGUAUCGGCUAACGUAUGCGA"
+},
+
+{
+name:"Staphylococcus aureus",
+gram:"positive",
+morphology:"cocci",
+symptoms:"skin infection, abscess, fever",
+rna:"CGUAUGCGUAACGUAUCGCUAUGC"
+},
+
+{
+name:"Streptococcus pneumoniae",
+gram:"positive",
+morphology:"cocci",
+symptoms:"pneumonia, chest pain, fever",
+rna:"AUGCGUACGUAUCGUACGUAACGU"
+},
+
+{
+name:"Enterococcus faecalis",
+gram:"positive",
+morphology:"cocci",
+symptoms:"UTI, fever, fatigue",
+rna:"CGUAUGCUAACGUAUCGUAUGCGA"
+},
+
+{
+name:"Neisseria gonorrhoeae",
+gram:"negative",
+morphology:"cocci",
+symptoms:"burning urination, discharge",
+rna:"AUGCGUAACGUAUCGUACGUAUCG"
+},
+
+{
+name:"Helicobacter pylori",
+gram:"negative",
+morphology:"spiral",
+symptoms:"ulcers, stomach pain",
+rna:"CGUAUGCUAGCUAACGUAUGCGUA"
+},
+
+{
+name:"Vibrio cholerae",
+gram:"negative",
+morphology:"spiral",
+symptoms:"severe diarrhea, dehydration",
+rna:"AUGCGUACGUAUGCUAACGUAUCG"
+},
+
+{
+name:"Bacillus subtilis",
+gram:"positive",
+morphology:"bacillus",
+symptoms:"soil infection, mild fever",
+rna:"CGUAUGCUAUGCUAACGUAUCGUA"
+},
+
+{
+name:"Bacillus cereus",
+gram:"positive",
+morphology:"bacillus",
+symptoms:"food poisoning, vomiting",
+rna:"AUGCGUACGUAUCGUAACGUAUGC"
+},
+
+{
+name:"Legionella pneumophila",
+gram:"negative",
+morphology:"bacillus",
+symptoms:"pneumonia, cough, fever",
+rna:"CGUAUGCGUAACGUAUCGUAUGCA"
+},
+
+{
+name:"Haemophilus influenzae",
+gram:"negative",
+morphology:"bacillus",
+symptoms:"respiratory infection, fever",
+rna:"AUGCGUAUCGUAACGUAUGCGUA"
+},
+
+{
+name:"Moraxella catarrhalis",
+gram:"negative",
+morphology:"cocci",
+symptoms:"ear infection, bronchitis",
+rna:"CGUAUGCUAACGUAUCGUAUGCA"
+},
+
+{
+name:"Clostridium difficile",
+gram:"positive",
+morphology:"bacillus",
+symptoms:"severe diarrhea, colitis",
+rna:"AUGCGUACGUAUCGUAUGCUAACG"
+},
+
+{
+name:"Listeria monocytogenes",
+gram:"positive",
+morphology:"bacillus",
+symptoms:"food poisoning, fever",
+rna:"CGUAUGCUAACGUAUCGUAUGCA"
+},
+
+{
+name:"Campylobacter jejuni",
+gram:"negative",
+morphology:"spiral",
+symptoms:"diarrhea, cramps, fever",
+rna:"AUGCGUAUCGUAACGUAUGCUA"
+},
+
+{
+name:"Bordetella pertussis",
+gram:"negative",
+morphology:"cocci",
+symptoms:"whooping cough",
+rna:"CGUAUGCUAACGUAUGCGUA"
+},
+
+{
+name:"Treponema pallidum",
+gram:"negative",
+morphology:"spiral",
+symptoms:"syphilis lesions",
+rna:"AUGCGUACGUAUCGUAUGCUA"
+},
+
+{
+name:"E. coli O157:H7",
+gram:"negative",
+morphology:"bacillus",
+symptoms:"bloody diarrhea, kidney failure",
+rna:"AUGCGUAUCGUAACGUAUGCGA"
+},
+
+{
+name:"Proteus mirabilis",
+gram:"negative",
+morphology:"bacillus",
+symptoms:"UTI, kidney stones",
+rna:"CGUAUGCUAACGUAUCGUAUGC"
+},
+
+{
+name:"Escherichia coli (TARGET)",
+gram:"negative",
+morphology:"bacillus",
+symptoms:"diarrhea, cramps, fever, urinary infection",
+rna:"AUGCGAUCGUAACGUGCUAUGCGA"
+}
+
+];
+
+/* =========================
+SEARCH SYSTEM
+========================= */
+
+function searchDB(){
+
+let g = document.getElementById("gram").value;
+let m = document.getElementById("morph").value;
+
+let results = database.filter(b=>{
+return b.gram===g && b.morphology===m;
+});
+
+let out = document.getElementById("results");
+out.innerHTML="";
+
+results.forEach(b=>{
+out.innerHTML += `
+<div class="card">
+<h3>${b.name}</h3>
+<p><b>Symptoms:</b> ${b.symptoms}</p>
+
+<button onclick="openGene('${b.name}')">
+ACCESS GENETIC RECORD
+</button>
+</div>
+`;
+});
+}
+
+/* =========================
+GENETIC RECORD
+========================= */
+
+function openGene(name){
+
+let b = database.find(x=>x.name===name);
+
+document.getElementById("geneData").innerHTML = `
+<h3>${b.name}</h3>
+<p><b>RNA SEQUENCE:</b></p>
+<p>${b.rna}</p>
+`;
+
+openPage("genetic");
+}
+
+</script>
+
+</body>
+</html>
